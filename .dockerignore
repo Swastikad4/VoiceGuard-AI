@@ -1,0 +1,11 @@
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.db
+*.db-*
+.env
+frontend/node_modules/
+frontend/dist/
+.git/
+benchmark_results.json

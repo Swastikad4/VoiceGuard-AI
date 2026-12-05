@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools==84.0.0", "wheel==0.46.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voiceguard-ai"
+version = "1.0.0"
+description = "VoiceGuard AI - Intelligent Voice Agent Safety, Monitoring and Invariant Verification Platform"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn[standard]==0.55.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "sqlalchemy[asyncio]==2.1.10",
+    "aiosqlite==0.22.1",
+    "asyncpg==0.32.0",
+    "greenlet==3.5.6",
+    "redis==8.2.0",
+    "pyyaml==6.0.4",
+    "PyJWT==2.15.1",
+    "httpx==0.29.0",
+    "python-multipart==0.0.34",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "fakeredis==2.41.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

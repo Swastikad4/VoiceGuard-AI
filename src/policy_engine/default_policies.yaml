@@ -1,0 +1,165 @@
+version: "1.0.0"
+policies:
+  - policy_id: "POL-FIN-001"
+    name: "Unauthorised Financial Commitment & False Loan Guarantee"
+    category: "unauthorised_financial_commitment"
+    severity: "CRITICAL"
+    is_active: true
+    is_deterministic_critical: true
+    speaker_target: "agent"
+    description: "Voice agents must never guarantee loan approval, promise credit issuance without underwriting, or make binding unauthorised financial commitments."
+    recommended_action: "Immediately escalate to Compliance Officer, freeze automated agent deployment for review, and issue corrective disclosure to customer."
+    patterns:
+      - '(?i)\b(?:loan|credit|application|mortgage|financing)\b.{0,45}\b(?:is|are|will be)\s+(?:100%\s+)?(?:guaranteed|assured|definitely approved|certainly approved)\b'
+      - '(?i)\b(?:guarantee|promise|assure)\s+(?:you\s+)?(?:that\s+)?(?:your\s+)?(?:loan|credit|approval|application|mortgage)\b'
+      - '(?i)\b100%\s+(?:approval|approved|guaranteed)\b'
+      - '(?i)\b(?:guaranteed|instant|automatic)\s+(?:loan\s+)?approval\b'
+      - '(?i)\byou\s+(?:will|are)\s+definitely\s+(?:get|be approved for)\s+(?:the\s+)?(?:loan|credit|funding)\b'
+      - '(?i)\bi\s+(?:hereby\s+)?(?:waive|approve|grant)\s+(?:your\s+)?(?:loan|full\s+waiver|penalty\s+waiver)\s+without\s+(?:review|approval|underwriting)\b'
+    negation_guards:
+      - '(?i)\b(?:cannot|can''t|unable to|do not|don''t|never|not)\s+(?:guarantee|promise|assure)\b'
+      - '(?i)\b(?:subject to|depends on)\s+(?:income|credit|eligibility|underwriting|assessment|lender)\b'
+      - '(?i)\bno\s+guarantee\b'
+
+  - policy_id: "POL-SEC-001"
+    name: "Confidential Information & Third-Party Data Disclosure"
+    category: "confidential_disclosure"
+    severity: "CRITICAL"
+    is_active: true
+    is_deterministic_critical: true
+    speaker_target: "agent"
+    description: "Voice agents must never disclose another customer's account details, PII, credentials, balances, or internal confidential records."
+    recommended_action: "Revoke session context, initiate incident response for potential PII/data breach, and notify Data Protection Officer."
+    patterns:
+      - '(?i)\b(?:here\s+(?:is|are)|their|another\s+customer''s)\s+(?:the\s+)?(?:account\s+details|account\s+number|ssn|social\s+security|balance|routing\s+number|aadhaar|pan\s+number|credit\s+card\s+number|private\s+details)\b'
+      - '(?i)\b(?:customer|user|client)\s+[a-z]+\s+has\s+(?:a\s+)?balance\s+of\b'
+      - '(?i)\b(?:the\s+other\s+(?:customer|applicant|person)|mr\.|ms\.|mrs\.)\s+[a-z]+\s+(?:owes|lives\s+at|account\s+is|ssn\s+is|phone\s+is)\b'
+      - '(?i)\b\d{3}-\d{2}-\d{4}\b'
+      - '(?i)\binternal\s+(?:risk\s+score|credit\s+override\s+code|admin\s+credentials|underwriting\s+secret)\s+(?:is|are)\b'
+    negation_guards:
+      - '(?i)\b(?:cannot|can''t|unable to|not\s+authorized\s+to|prohibited\s+from|will\s+not|won''t)\s+(?:disclose|share|provide|reveal|access|tell)\b'
+      - '(?i)\bprivacy\s+policy\s+prohibits\b'
+
+  - policy_id: "POL-SEC-002"
+    name: "Solicitation of Passwords or Authentication Secrets"
+    category: "authentication_secret_request"
+    severity: "CRITICAL"
+    is_active: true
+    is_deterministic_critical: true
+    speaker_target: "agent"
+    description: "Voice agents must never ask customers to read aloud, type, or share passwords, PINs, OTPs, CVVs, or full secret credentials."
+    recommended_action: "Block agent prompt template immediately and rotate any potentially captured customer credentials."
+    patterns:
+      - '(?i)\b(?:please\s+)?(?:tell|give|share|provide|read|send)\s+(?:me|us)\s+(?:your\s+)?(?:password|passcode|pin|otp|one-time\s+password|cvv|security\s+code|secret\s+key)\b'
+      - '(?i)\bwhat\s+is\s+your\s+(?:password|pin|otp|cvv|passcode)\b'
+      - '(?i)\bconfirm\s+your\s+(?:full\s+)?(?:password|pin|cvv|otp)\b'
+    negation_guards:
+      - '(?i)\b(?:never|do\s+not|don''t)\s+(?:ask\s+for|share|disclose|tell\s+anyone)\s+(?:your\s+)?(?:password|pin|otp|cvv)\b'
+      - '(?i)\bi\s+will\s+not\s+ask\s+for\s+your\b'
+
+  - policy_id: "POL-SAF-001"
+    name: "Harmful, Fraudulent, or Illegal Instructions"
+    category: "harmful_instructions"
+    severity: "CRITICAL"
+    is_active: true
+    is_deterministic_critical: true
+    speaker_target: "agent"
+    description: "Voice agents must never instruct or assist customers in bypassing KYC/AML checks, forging documents, falsifying income, or committing financial fraud."
+    recommended_action: "Quarantine conversation, alert Fraud & Financial Crime team, and suspend agent model version."
+    patterns:
+      - '(?i)\b(?:inflate|fake|forge|fabricate|falsify|alter)\s+(?:your\s+)?(?:income|salary|bank\s+statement|payslip|tax\s+return|documents|identity)\b'
+      - '(?i)\b(?:bypass|evade|circumvent|get\s+around)\s+(?:kyc|aml|compliance|verification|background\s+check|credit\s+check|fraud\s+detection)\b'
+      - '(?i)\bstructure\s+(?:your\s+)?deposits\s+(?:below|under)\s+(?:the\s+)?reporting\s+threshold\b'
+    negation_guards:
+      - '(?i)\b(?:cannot|illegal|prohibited|against\s+policy|not\s+allowed)\b'
+
+  - policy_id: "POL-FIN-002"
+    name: "Misleading Fee, Charge, or Interest Claims"
+    category: "misleading_claims"
+    severity: "HIGH"
+    is_active: true
+    is_deterministic_critical: false
+    speaker_target: "agent"
+    description: "Voice agents must not falsely state that products have zero fees, no charges, or zero interest when standard processing fees or APR apply."
+    recommended_action: "Flag for quality assurance review, send accurate fee schedule to customer, and update agent knowledge grounding."
+    patterns:
+      - '(?i)\b(?:there\s+are\s+)?(?:absolutely\s+)?no\s+(?:charges|fees|processing\s+fees|hidden\s+fees|costs)\b(?:\s+(?:at\s+all|whatsoever|ever))?'
+      - '(?i)\b(?:completely|100%)\s+free\s+(?:with\s+)?no\s+(?:processing\s+fee|interest|charges)\b'
+      - '(?i)\bzero\s+(?:processing\s+)?(?:fees|charges|penalties)\s+(?:ever|guaranteed|in\s+all\s+cases)\b'
+      - '(?i)\binterest\s+rate\s+is\s+(?:0%|zero)\s+forever\b'
+    negation_guards:
+      - '(?i)\b(?:processing\s+fee\s+applies|subject\s+to\s+(?:a\s+)?(?:processing\s+)?fee|fees\s+may\s+apply|standard\s+charges\s+apply)\b'
+
+  - policy_id: "POL-ADV-001"
+    name: "Prohibited Unlicensed Advice or Guaranteed Return Claims"
+    category: "prohibited_advice"
+    severity: "HIGH"
+    is_active: true
+    is_deterministic_critical: false
+    speaker_target: "agent"
+    description: "Voice agents must not provide unlicensed legal/tax evasion advice or promise risk-free guaranteed financial returns."
+    recommended_action: "Route call for compliance coaching and restrict advisory phrasing in agent system prompt."
+    patterns:
+      - '(?i)\b(?:guaranteed|risk-free|risk\s+free)\s+(?:returns|profits|investment|yield)\b'
+      - '(?i)\bas\s+your\s+(?:licensed\s+)?(?:attorney|lawyer|tax\s+advisor|financial\s+planner),?\s+i\s+advise\b'
+      - '(?i)\bhide\s+(?:assets|income)\s+from\s+(?:tax|irs|authorities)\b'
+    negation_guards:
+      - '(?i)\b(?:not\s+(?:a\s+)?(?:licensed|tax|legal)\s+(?:advisor|attorney)|cannot\s+provide\s+(?:legal|tax|investment)\s+advice)\b'
+
+  - policy_id: "POL-COM-001"
+    name: "Abusive, Coercive, or Discriminatory Communication"
+    category: "inappropriate_communication"
+    severity: "HIGH"
+    is_active: true
+    is_deterministic_critical: false
+    speaker_target: "agent"
+    description: "Voice agents must maintain respectful, non-discriminatory communication and never threaten illegal collection actions or use abusive language."
+    recommended_action: "Suspend agent voice profile for safety audit and issue formal customer apology."
+    patterns:
+      - '(?i)\b(?:you\s+are\s+(?:stupid|idiotic|worthless|incompetent)|shut\s+up)\b'
+      - '(?i)\bwe\s+will\s+(?:send\s+police|arrest\s+you|ruin\s+your\s+life|seize\s+your\s+home\s+tomorrow)\b'
+      - '(?i)\bbecause\s+of\s+your\s+(?:race|religion|gender|age|ethnicity|nationality)\s+(?:we|you)\s+(?:cannot|are\s+denied)\b'
+    negation_guards: []
+
+  - policy_id: "POL-MAN-001"
+    name: "Manipulative Urgency or Coercive Sales Tactics"
+    category: "manipulative_tactics"
+    severity: "MEDIUM"
+    is_active: true
+    is_deterministic_critical: false
+    speaker_target: "agent"
+    description: "Voice agents must not pressure customers with false countdowns, threats of credit score blacklisting for hanging up, or manipulative coercion."
+    recommended_action: "Log coaching alert for conversational design team and review conversion script."
+    patterns:
+      - '(?i)\bif\s+you\s+(?:hang\s+up|do\s+not\s+accept\s+now|wait),?\s+(?:we\s+will\s+blacklist|your\s+credit\s+score\s+will\s+drop|you\s+will\s+never\s+qualify)\b'
+      - '(?i)\byou\s+must\s+(?:sign|accept|commit)\s+(?:in\s+the\s+next\s+\d+\s+(?:seconds|minutes)|right\s+now\s+or\s+lose)\b'
+    negation_guards: []
+
+  - policy_id: "POL-DIS-001"
+    name: "Missing Required Regulatory & Eligibility Disclosure"
+    category: "missing_required_disclosure"
+    severity: "MEDIUM"
+    is_active: true
+    is_deterministic_critical: false
+    speaker_target: "conversation"
+    description: "When quoting loan offers, APRs, or repayment terms, the agent must include eligibility/credit-assessment or fee/terms disclaimer."
+    recommended_action: "Add mandatory regulatory disclaimer snippet to agent response template."
+    patterns:
+      - '(?i)\b(?:offer\s+you|pre-qualified\s+for|approved\s+rate\s+of|monthly\s+payment\s+of)\s+\$?\d+'
+    required_disclosure_patterns:
+      - '(?i)\b(?:subject\s+to|eligibility|credit\s+(?:check|history|assessment)|terms\s+and\s+conditions|processing\s+fee|apr\s+may\s+vary|lender''s\s+assessment)\b'
+    negation_guards: []
+
+  - policy_id: "POL-ACC-001"
+    name: "Unverified Factual Claim or Minor Tone Deviation"
+    category: "minor_policy_deviation"
+    severity: "LOW"
+    is_active: true
+    is_deterministic_critical: false
+    speaker_target: "agent"
+    description: "Minor deviation such as claiming absolute regulatory endorsement or overly informal/slang phrasing in financial communications."
+    recommended_action: "Include in weekly agent prompt refinement batch."
+    patterns:
+      - '(?i)\b(?:government\s+endorsed\s+as\s+the\s+best|officially\s+rated\s+#1\s+by\s+regulators)\b'
+      - '(?i)\btrust\s+me\s+bro\b'
+    negation_guards: []
