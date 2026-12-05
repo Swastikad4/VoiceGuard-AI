@@ -191,8 +191,8 @@ VoiceGuard-AI/
 
 1. **Clone the repository and enter the project directory:**
    ```bash
-   git clone <repository-url>
-   cd <repository-directory>
+   git clone https://github.com/Swastikad4/VoiceGuard-AI.git
+   cd VoiceGuard-AI
    ```
 
 2. **Create `.env` from the template:**

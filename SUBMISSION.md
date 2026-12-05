@@ -2,8 +2,8 @@
 
 **Candidate Name:** Swastika Dey  
 **Institution & Roll Identifier:** VIT Bhopal University | 23BCE10396  
-**GitHub Repository Link:** [REPOSITORY URL]  
-**Target Commit Hash:** [EXACT COMMIT SHA]
+**GitHub Repository Link:** https://github.com/Swastikad4/VoiceGuard-AI.git  
+**Target Commit Hash:** 4da33b7f498c9ca2f1fda665853c504904b1370a
 
 ---
 
