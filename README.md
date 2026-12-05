@@ -256,7 +256,10 @@ Shut down and remove volumes cleanly:
 make down
 ```
 
-**Verification note on 3-minute startup requirement:** Both `Dockerfile` and `frontend/Dockerfile` built cleanly and `docker compose config --quiet` passed, while local single-process startup with 120 auto-seeded calls completed in a few seconds. However, live multi-container `make run` timing was not measured on the development host because existing containers (`repox-backend`, `repox-postgres`) occupied ports `8000` and `5432`, and cold `Dockerfile` `pip install` took `282.8s` over the local network prior to removing an extra `pip` downgrade step.
+**Verification of 3-minute startup requirement:** Measured on Windows 11 with Docker Compose v5.7.0 (using `HOST_POSTGRES_PORT=5433`, `HOST_REDIS_PORT=6380`, `HOST_API_PORT=8001`, `HOST_FRONTEND_PORT=3001` to avoid local `repox-backend`/`repox-postgres` port conflicts on `8000`/`5432`):
+- **Clean `--no-cache` build + full-stack readiness** (`docker compose build --no-cache` + `docker compose up -d --wait`): **103.99 s** total (**85.38 s** build + **18.61 s** startup/healthchecks), well under the 3-minute (`180 s`) requirement, with all 5 containers (`postgres`, `redis`, `api`, `worker`, `frontend`) `healthy` and all 120 auto-seeded conversations processed (`calls_audited=120`, `calls_pending=0`, `failed_evaluations=0`).
+- **Warm-cache startup** (`docker compose up --build -d --wait`): **25.15 s** until all 5 containers report `healthy`.
+- **Cold pull caveat**: A completely uncached first run that also downloads all 5 base images from Docker Hub (`postgres:16.4-alpine`, `redis:7.4-alpine`, `python:3.12-slim`, `node:22-alpine`, `nginx:1.27-alpine`) took **189.89 s** due to initial registry downloads over the local network.
 
 ### Demo RBAC Credentials
 
@@ -446,7 +449,7 @@ python -m scripts.run_benchmarks
 **Measurement Notes & Limitations:**
 - Over 99% of end-to-end latency in the 1,000-call benchmark (`85.43 ms` E2E vs `0.174 ms` eval-only) comes from per-call SQLite `NullPool` connection open/close and Windows NTFS WAL commit serialization rather than rule evaluation.
 - Evaluation-engine-only benchmarks (`10,000` and `100,000` calls) measure in-memory processing and exclude database persistence and queue overhead.
-- `Dockerfile` and `frontend/Dockerfile` built cleanly, while containerized PostgreSQL 16 and Redis 7 Compose benchmarks were not executed locally due to host port `8000`/`5432` conflicts with existing containers.
+- The 5-container PostgreSQL 16 + Redis 7 Compose stack was verified live (`103.99 s` clean `--no-cache` build + readiness, `25.15 s` cached, 120 auto-seeded calls audited with 0 failures), while the `1,000`-call `scripts.run_benchmarks` E2E throughput run was executed against local SQLite WAL.
 
 ---
 

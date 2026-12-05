@@ -33,7 +33,7 @@ Executed on Windows 11 (`10.0.26300-SP0`, Python 3.14.7, `AMD64 Family 23 Model 
 - **Evaluation engine only** (excludes database and queue processing, 1 worker): 10,000 calls completed in **2.663 s** (**3,755.35 calls/sec**), and 100,000 calls in **21.209 s** (**4,715.05 calls/sec**; average full-engine latency **0.2115 ms**, P95 **0.4698 ms**, P99 **0.8636 ms**).
 - **Test suite:** **40 tests passed, 0 failures in 38.79 s** (14 unit, 10 invariant, 12 adversarial test functions covering 18 numbered scenarios, 2 integration, 2 performance smoke tests).
 
-**Limitation:** Evaluation-engine-only runs exclude DB/queue overhead. `Dockerfile` and `frontend/Dockerfile` built cleanly, while containerized PostgreSQL/Redis Compose benchmarks were not executed due to host port `8000`/`5432` conflicts.
+**Verification & Limitation:** Clean `--no-cache` Docker Compose build + full 5-container PostgreSQL 16 / Redis 7 readiness completed in **103.99 s** (**25.15 s** cached; 120 auto-seeded calls audited, 0 failures; alternate host ports used due to local `8000`/`5432` conflicts). Evaluation-engine-only runs exclude DB/queue overhead, and the `1,000`-call `scripts.run_benchmarks` E2E throughput run targeted local SQLite WAL rather than PostgreSQL/Redis.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 Implemented locally with SQLite `NullPool`, per-call ACID commits dominate latency (`85.43 ms` E2E vs `0.174 ms` rule evaluation) and cap throughput at `15.11 calls/sec`. For a designed 10x burst target (~11.6 sustained, ~50 peak calls/sec) or 10x daily volume (1M calls/day), proposed remediation uses PostgreSQL `asyncpg` pooling, time-partitioned tables, Redis-backed rate limiting, backpressure shedding, and horizontally scaled `src.workers.runner` replicas.

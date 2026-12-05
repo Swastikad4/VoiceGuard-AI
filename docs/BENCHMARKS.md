@@ -36,4 +36,4 @@ Measures pure per-call CPU processing (`ConversationProcessor.process()` + `Safe
 
 ### Observations & Honest Limitations
 - **Why E2E latency (`85.43 ms`) differs from Eval-Only latency (`0.174 ms`)**: Over 99% of local pipeline latency is SQLite `NullPool` connection open/close and Windows NTFS WAL commit serialization—not safety rule evaluation.
-- **PostgreSQL + Redis Not Benchmarked Locally**: Both `Dockerfile` (`python:3.12-slim`) and `frontend/Dockerfile` built cleanly and `docker compose config` validated, but live multi-container `docker compose up` benchmarks against PostgreSQL 16 and Redis 7 were not executed because existing local containers (`repox-backend`, `repox-postgres`) occupied ports `8000` and `5432`.
+- **PostgreSQL + Redis Verified Live (Not Stress-Benchmarked)**: The full 5-container PostgreSQL 16 + Redis 7 Compose stack was verified live on alternate host ports (`103.99 s` clean `--no-cache` build + full readiness, `25.15 s` cached, 120 auto-seeded calls audited with 0 failures), while the `1,000`-call `scripts.run_benchmarks` E2E run targeted local SQLite WAL.
